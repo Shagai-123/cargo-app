@@ -5,13 +5,6 @@ import '../providers/auth_provider.dart';
 
 // Түр дэлгэцүүд. Дараагийн алхмуудад жагсаалтаар солино.
 
-class CustomerHomeScreen extends StatelessWidget {
-  const CustomerHomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => const _Home(title: 'Миний ачаа');
-}
-
 class AdminHomeScreen extends StatelessWidget {
   const AdminHomeScreen({super.key});
 

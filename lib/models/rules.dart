@@ -2,8 +2,7 @@ import 'app_user.dart';
 import 'parcel.dart';
 import 'parcel_status.dart';
 
-/// ӨӨРИЙН оюутны кодын сүүлийн цифрийг бичнэ.
-const studentLastDigit = 0;
+const studentLastDigit = 9;
 
 const tariffPerKg = 2500 + 100 * studentLastDigit;
 const minPrice = 3000;
@@ -52,3 +51,11 @@ String? validateWeight(String? value) {
       ? null
       : 'Жин 0-ээс их, 1000 кг хүртэл';
 }
+
+/// Олгогдоогүй ачаануудын нийт төлбөр.
+int unpaidTotal(Iterable<Parcel> parcels) => parcels
+    .where((p) => p.status != ParcelStatus.delivered)
+    .fold(0, (sum, p) => sum + (p.price ?? 0));
+
+String? validateDescription(String? value) =>
+    (value ?? '').trim().isEmpty ? 'Барааны тайлбар оруулна уу' : null;

@@ -1,3 +1,4 @@
+import 'package:cargo/data/parcel_repository.dart';
 import 'package:cargo/data/user_repository.dart';
 import 'package:cargo/main.dart';
 import 'package:cargo/models/app_user.dart';
@@ -17,10 +18,15 @@ class FakeUserRepository implements UserRepository {
       throw UnimplementedError();
 }
 
+class FakeParcelRepository extends Fake implements ParcelRepository {}
+
 void main() {
   testWidgets('буруу нууц үгэнд мессеж харуулна', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(CargoApp(userRepository: FakeUserRepository()));
+    await tester.pumpWidget(CargoApp(
+      userRepository: FakeUserRepository(),
+      parcelRepository: FakeParcelRepository(),
+    ));
     await tester.pumpAndSettle();
 
     final fields = find.byType(EditableText);
