@@ -6,9 +6,8 @@ import '../models/parcel.dart';
 import '../models/rules.dart';
 import '../providers/auth_provider.dart';
 import '../providers/parcel_provider.dart';
+import '../widgets/history_list.dart';
 import '../widgets/message_view.dart';
-
-String _date(DateTime d) => d.toString().substring(0, 16);
 
 class ParcelDetailScreen extends StatefulWidget {
   const ParcelDetailScreen({super.key, required this.parcelId});
@@ -88,28 +87,7 @@ class _ParcelDetailScreenState extends State<ParcelDetailScreen> {
           Text('Жин: ${parcel.weight == null ? '—' : '${parcel.weight} кг'}'),
           Text('Үнэ: ${parcel.price == null ? '—' : '${parcel.price}₮'}'),
           const Divider(height: 32),
-          FutureBuilder<List<StatusEntry>>(
-            future: _history,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return const MessageView('Түүх ачаалж чадсангүй');
-              }
-              final entries = snapshot.data;
-              if (entries == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (entries.isEmpty) return const MessageView('Түүх алга');
-              return Column(
-                children: [
-                  for (final e in entries)
-                    ListTile(
-                      title: Text(e.status.label),
-                      subtitle: Text(_date(e.changedAt)),
-                    ),
-                ],
-              );
-            },
-          ),
+          HistoryList(_history),
         ],
       ),
     );

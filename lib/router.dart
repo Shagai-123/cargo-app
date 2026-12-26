@@ -5,8 +5,9 @@ import 'package:provider/provider.dart';
 import 'models/app_user.dart';
 import 'providers/auth_provider.dart';
 import 'providers/parcel_provider.dart';
+import 'screens/admin_home_screen.dart';
+import 'screens/admin_parcel_screen.dart';
 import 'screens/customer_home_screen.dart';
-import 'screens/home_screens.dart';
 import 'screens/login_screen.dart';
 import 'screens/parcel_detail_screen.dart';
 import 'screens/parcel_form_screen.dart';
@@ -73,6 +74,15 @@ GoRouter createRouter(AuthProvider auth) => GoRouter(
             ),
           ],
         ),
-        GoRoute(path: '/admin', builder: (_, _) => const AdminHomeScreen()),
+        GoRoute(
+          path: '/admin',
+          builder: (_, _) => const AdminHomeScreen(),
+          routes: [
+            GoRoute(
+              path: 'parcel/:id',
+              builder: (_, state) => AdminParcelScreen(parcelId: _id(state)),
+            ),
+          ],
+        ),
       ],
     );

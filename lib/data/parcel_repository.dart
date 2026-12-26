@@ -1,12 +1,24 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../models/admin_parcel.dart';
 import '../models/parcel.dart';
 import '../models/parcel_status.dart';
+import '../models/rules.dart';
 import 'app_database.dart';
 
 class DuplicateTrackCodeException implements Exception {}
 
+/// Системийн дүрэм зөрчсөн үед.
+class RuleException implements Exception {
+  RuleException(this.message);
+
+  final String message;
+}
+
 abstract class ParcelRepository {
+  Future<List<AdminParcel>> listAll();
+  Future<void> setWeight(int parcelId, double weight);
+  Future<void> advance(int parcelId);
   Future<List<Parcel>> listForUser(int userId);
   Future<List<StatusEntry>> history(int parcelId);
   Future<void> add(int userId, String trackCode, String description);
@@ -80,6 +92,64 @@ class SqliteParcelRepository implements ParcelRepository {
     final count = await db.delete('parcels',
         where: _editable, whereArgs: _editableArgs(parcel));
     if (count == 0) throw StateError('Устгах боломжгүй');
+  }
+
+  @override
+  Future<List<AdminParcel>> listAll() async {
+    final db = await _database.database;
+    final rows = await db.rawQuery('''
+      SELECT p.*, u.name AS owner_name, u.phone AS owner_phone
+      FROM parcels p JOIN users u ON u.id = p.user_id
+      ORDER BY p.id DESC''');
+    return rows.map(AdminParcel.fromMap).toList();
+  }
+
+  @override
+  Future<void> setWeight(int parcelId, double weight) async {
+    final db = await _database.database;
+    await db.transaction((txn) async {
+      final parcel = await _find(txn, parcelId);
+      if (!canEnterWeight(parcel.status)) {
+        throw RuleException('Жинг зөвхөн агуулахад бүртгэнэ');
+      }
+      if (validateWeight('$weight') case final message?) {
+        throw RuleException(message);
+      }
+      await txn.update(
+        'parcels',
+        {'weight': weight, 'price': calculatePrice(weight)},
+        where: 'id = ?',
+        whereArgs: [parcelId],
+      );
+    });
+  }
+
+  /// Төлөв ба түүхийг нэг transaction-д бичнэ.
+  @override
+  Future<void> advance(int parcelId) async {
+    final db = await _database.database;
+    await db.transaction((txn) async {
+      final parcel = await _find(txn, parcelId);
+      final next = parcel.status.next;
+      if (next == null) throw RuleException('Ачаа аль хэдийн олгогдсон');
+      if (!canMoveTo(parcel.status, next, weight: parcel.weight)) {
+        throw RuleException('Эхлээд жинг бүртгэнэ үү');
+      }
+      await txn.update('parcels', {'status': next.name},
+          where: 'id = ?', whereArgs: [parcelId]);
+      await txn.insert('status_history', {
+        'parcel_id': parcelId,
+        'status': next.name,
+        'changed_at': DateTime.now().toIso8601String(),
+      });
+    });
+  }
+
+  Future<Parcel> _find(Transaction txn, int id) async {
+    final rows =
+        await txn.query('parcels', where: 'id = ?', whereArgs: [id]);
+    if (rows.isEmpty) throw RuleException('Ачаа олдсонгүй');
+    return Parcel.fromMap(rows.first);
   }
 
   Future<void> _guardDuplicate(Future<void> Function() action) async {

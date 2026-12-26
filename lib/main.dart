@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'data/app_database.dart';
 import 'data/parcel_repository.dart';
 import 'data/user_repository.dart';
+import 'providers/admin_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/parcel_provider.dart';
 import 'router.dart';
@@ -49,6 +50,9 @@ class _CargoAppState extends State<CargoApp> {
         ChangeNotifierProvider.value(value: _auth),
         ChangeNotifierProvider(
           create: (_) => ParcelProvider(widget.parcelRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => AdminProvider(widget.parcelRepository),
         ),
       ],
       child: MaterialApp.router(
