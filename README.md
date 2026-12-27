@@ -1,17 +1,65 @@
-# cargo
+# Карго
 
-A new Flutter project.
+Гадаадаас ирж буй ачааг бүртгэж, явцыг нь хянах Flutter апп. Хоёр ролетой: Хэрэглэгч, Админ.
 
-## Getting Started
+## Ажиллуулах
 
-This project is a starting point for a Flutter application.
+```
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+Тест ба шалгалт:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```
+flutter analyze
+flutter test
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Release APK: `flutter build apk --release`
+
+## Туршилтын админ
+
+| Утас | Нууц үг |
+|---|---|
+| 99999999 | admin123 |
+
+## Оюутны код ба тариф
+
+Оюутны кодын сүүлийн цифр: **9**. Тариф: 2500 + 100 × 9 = **3400₮/кг**.
+Үнэ = жин × тариф, бүхэл төгрөгт дугуйлна, хамгийн багадаа 3000₮.
+
+## Хавтасны бүтэц
+
+```
+lib/
+  data/       SQLite, repository, нууц үгийн hash
+  models/     модель ба системийн дүрэм
+  providers/  төлөв удирдлага (Provider)
+  screens/    дэлгэцүүд
+  widgets/    дахин ашиглах виджет
+  router.dart go_router ба ролийн хамгаалалт
+  main.dart
+test/         unit ба widget тест
+```
+
+## Нэмэлт сан
+
+- `crypto`: нууц үгийг salt-тай SHA-256 hash болгож хадгална.
+- `shared_preferences`: нэвтэрсэн хэрэглэгчийн id-г хадгална.
+- `path`: өгөгдлийн сангийн файлын замыг угсарна.
+
+## Дэлгэцийн зургууд
+
+| Нэвтрэх | Миний ачаа | Дэлгэрэнгүй |
+|---|---|---|
+| ![Нэвтрэх](screenshots/1.png) | ![Миний ачаа](screenshots/2.png) | ![Дэлгэрэнгүй](screenshots/3.png) |
+
+| Ачаа нэмэх | Админы жагсаалт | Жин бүртгэх |
+|---|---|---|
+| ![Ачаа нэмэх](screenshots/4.png) | ![Админ](screenshots/5.png) | ![Жин](screenshots/6.png) |
+
+## Хийж амжаагүй зүйл
+
+- Firebase болон Security Rules холбоогүй. Өгөгдөл зөвхөн төхөөрөмжийн SQLite-д хадгалагдана.
+
